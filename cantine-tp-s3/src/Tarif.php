@@ -45,7 +45,7 @@ final class Tarif
             $montant -= intdiv($montant, 10);
         }
 
-        return $montant;
+        return intdiv($montant + 99, 100) * 100;   // R7 : centaine supérieure
     }
 
 
