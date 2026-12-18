@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use App\Database;
 use App\Disponibilite;
 use App\Validation;
+use App\Tarif;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -65,10 +66,16 @@ Flight::route('POST /reserver', function () {
         return;
     }
 
+    // R5 : calcul du montant (l'écart part de la date du jour du formulaire).
+    $prix = Tarif::prixDuMenu($pdo, $menu);
+    $nbJours = Tarif::joursEntre($dateDebut, $dateFin) + 1;
+    $ecart = Tarif::joursEntre($dateJour, $dateDebut);
+    $montant = Tarif::calculerMontant($prix, (int) $couverts, $nbJours, $ecart);
+
     // 3. Enregistrer avec statut 'confirmee', date_reservation = date du jour reçue, montant 0.
     $stmt = $pdo->prepare(
         'INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-         VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, \'confirmee\', :date_reservation)'
+         VALUES (:client, :menu, :couverts, :date_debut, :date_fin, :montant, \'confirmee\', :date_reservation)'
     );
     $stmt->execute([
         ':client' => trim($client),
@@ -77,6 +84,7 @@ Flight::route('POST /reserver', function () {
         ':date_debut' => $dateDebut,
         ':date_fin' => $dateFin,
         ':date_reservation' => $dateJour,
+        ':montant' => $montant,
     ]);
     $numero = $pdo->lastInsertId();
 
@@ -84,7 +92,7 @@ Flight::route('POST /reserver', function () {
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
         'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
-        'message' => "Réservation n° $numero enregistrée (montant : 0 Ar).",
+        'message' => "Réservation n° $numero enregistrée (montant : " . number_format($montant, 0, '', ' ') . ' Ar).',
         'type' => 'succes',
         'saisie' => [],
         'dateJour' => $dateJour,
