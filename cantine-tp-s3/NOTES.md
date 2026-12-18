@@ -80,7 +80,11 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ## Nos décisions
 
-(Écrivez ici les choix du binôme : où se trouve chaque règle, pourquoi, les difficultés.)
+- **T1** : la route `POST /reserver` est dans `public/index.php`. La date du jour vient du champ `date_jour` du formulaire, jamais de l'horloge du serveur.
+- **R1 et R2** : `src/Validation.php` (méthodes `r1` et `r2`). Un fichier par tâche limite les conflits Git.
+- **R3 et R4** : `src/Disponibilite.php` (méthodes `r3`, `r4` et `couvertsReserves`).
+- **Ordre des contrôles** : la route enchaîne `r1 ?? r2 ?? r3 ?? r4`. Le premier refus s'affiche seul et rien n'est enregistré.
+- **Difficultés** : (à compléter avec vos propres mots)
 
 ---
 
@@ -88,12 +92,12 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les contrôles du navigateur (champ « nombre », champ « date ») se contournent facilement : on peut modifier la page avec les outils du navigateur, désactiver JavaScript ou envoyer la requête directement avec `curl`. Le serveur reçoit alors n'importe quoi. Seul le contrôle fait en PHP, côté serveur, est fiable. Le cas N1-08 (menu `poulet`) en est un exemple : la liste déroulante ne permet pas de l'envoyer, mais une requête directe le peut.
+2. La règle est appliquée dans la requête SQL de `Disponibilite::couvertsReserves()`, par la condition `statut = 'confirmee'`. Si on l'oubliait, Mme Hanta verrait des demandes refusées avec R4 alors que la cuisine a de la place : les places d'une réservation annulée resteraient comptées. C'est ce que montre le cas N1-22 (80 + 40 = 120 doit être accepté).
+3. Avec un ordre fixe, un seul message s'affiche et il est toujours le même pour une même saisie : l'utilisateur corrige les erreurs une par une, dans un ordre prévisible. L'ordre est aussi nécessaire au code : R3 et R4 lisent les dates et les couverts, qui doivent d'abord avoir été validés par R1 et R2. Exemple : un nom vide et la date `10/04/2026` violent R1 et R2 en même temps ; c'est R1 qui s'affiche, car il est contrôlé avant R2.
 
 ### Niveau 2
 
 1. 
 2. 
-3. 
+3.
