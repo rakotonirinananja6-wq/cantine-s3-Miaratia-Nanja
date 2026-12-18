@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -22,7 +23,9 @@ Flight::route('GET /', function () {
     ]);
 });
 
-// T1 : enregistrer une réservation (montant = 0 pour l'instant, le prix arrive au niveau 2).
+// Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
+
+// T1 : enregistrer une réservation. T2 : contrôles R1 et R2 avant l'enregistrement.
 Flight::route('POST /reserver', function () {
     // 1. Lire les champs du formulaire ('' si un champ est absent).
     $donnees = Flight::request()->data->getData();
@@ -34,14 +37,38 @@ Flight::route('POST /reserver', function () {
     $dateJour = $donnees['date_jour'] ?? '2026-03-02';   // jamais l'horloge du serveur
 
     $pdo = Database::connexion();
+    $saisie = [
+        'client' => $client,
+        'menu' => $menu,
+        'couverts' => $couverts,
+        'date_debut' => $dateDebut,
+        'date_fin' => $dateFin,
+    ];
 
-    // 2. Enregistrer avec statut 'confirmee', date_reservation = date du jour reçue, montant 0.
+    // 2. Contrôles, dans l'ordre : R1, puis R2 (T2). R3 et R4 seront ajoutées par T3.
+    //    Le premier refus s'affiche seul et rien n'est enregistré.
+    $erreur = Validation::r1($client, $couverts, $menu, $pdo)
+        ?? Validation::r2($dateDebut, $dateFin);
+
+    if ($erreur !== null) {
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $erreur,
+            'type' => 'erreur',
+            'saisie' => $saisie,
+            'dateJour' => $dateJour,
+        ]);
+        return;
+    }
+
+    // 3. Enregistrer avec statut 'confirmee', date_reservation = date du jour reçue, montant 0.
     $stmt = $pdo->prepare(
         'INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
          VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, \'confirmee\', :date_reservation)'
     );
     $stmt->execute([
-        ':client' => $client,
+        ':client' => trim($client),
         ':menu' => $menu,
         ':couverts' => (int) $couverts,
         ':date_debut' => $dateDebut,
@@ -50,7 +77,7 @@ Flight::route('POST /reserver', function () {
     ]);
     $numero = $pdo->lastInsertId();
 
-    // 3. Réafficher la page avec un message de succès (mêmes clés que la route GET /).
+    // 4. Réafficher la page avec un message de succès (mêmes clés que la route GET /).
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
         'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
