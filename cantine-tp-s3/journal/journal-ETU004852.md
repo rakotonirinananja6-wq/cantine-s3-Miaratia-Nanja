@@ -12,11 +12,11 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| 2026-12-18 | T1 : route `POST /reserver`, enregistrement avec montant 0, message de succès | 40bcfb3 | N1-09 | À remplir quand Nanja aura relu |
-| 2026-12-18 | T2 : R1 (nom, couverts, menu) et R2 (dates, durée), fichier `src/Validation.php` | aafaa36 | N1-01 à N1-14 | À remplir quand Nanja aura relu |
-| 2026-12-18 | T3 : R3 (délai de 2 jours) et R4 (disponibilité jour par jour), fichier `src/Disponibilite.php` | e8a7099 | N1-15 à N1-24 | À remplir quand Nanja aura relu |
-| 2026-12-18 | T4 : jeux d'essai du niveau 1 (N1-01 à N1-24) et réponses aux questions de `NOTES.md` | cfb5e26 | N1-01 à N1-24 | À remplir |
-| 2026-12-18 | Journal du niveau 1 et étiquette `niveau-1` | ddb15fb | N1-01 à N1-24 | Étiquette posée sur ce commit et poussée |
+| 2026-12-18 15:10 | T1 : route `POST /reserver`, enregistrement avec montant 0, message de succès | 40bcfb3 | N1-09 | À remplir quand Nanja aura relu |
+| 2026-12-18 15:30 | T2 : R1 (nom, couverts, menu) et R2 (dates, durée), fichier `src/Validation.php` | aafaa36 | N1-01 à N1-14 | À remplir quand Nanja aura relu |
+| 2026-12-18 15:54 | T3 : R3 (délai de 2 jours) et R4 (disponibilité jour par jour), fichier `src/Disponibilite.php` | e8a7099 | N1-15 à N1-24 | À remplir quand Nanja aura relu |
+| 2026-12-18 15:58 | T4 : jeux d'essai du niveau 1 (N1-01 à N1-24) et réponses aux questions de `NOTES.md` | cfb5e26 | N1-01 à N1-24 | À remplir |
+| 2026-12-18 16:00 | Journal du niveau 1 et étiquette `niveau-1` | ddb15fb | N1-01 à N1-24 | Étiquette posée sur ce commit et poussée |
 
 ## Difficultés rencontrées
 
