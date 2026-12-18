@@ -35,12 +35,18 @@ final class Tarif
     public static function calculerMontant(int $prixCouvert, int $couverts, int $nbJours, int $ecart): int
     {
         $repas = $couverts * $nbJours;
-        $montant = $repas * $prixCouvert;
+        $montant = $repas * $prixCouvert;          // R5 : base
 
-        if ($ecart >= 2 && $ecart <= 4) {
+        if ($ecart >= 2 && $ecart <= 4) {          // R5 : majoration express
             $montant += intdiv($montant, 10);
+        }
+
+        if ($repas >= 100) {                       // R6 : remise grand groupe
+            $montant -= intdiv($montant, 10);
         }
 
         return $montant;
     }
+
+
 }
